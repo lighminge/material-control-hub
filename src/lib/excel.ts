@@ -5,10 +5,23 @@ export type SheetDef = {
   colWidths?: number[];
 };
 
+const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+
+/**
+ * Neutralize spreadsheet formula injection (CSV/Excel formula injection)
+ * by prefixing strings that start with =, +, -, @, Tab, or CR with a single quote.
+ */
+function sanitizeCellValue(val: any): any {
+  if (typeof val === 'string' && FORMULA_PREFIX_RE.test(val)) {
+    return `'${val}`;
+  }
+  return val ?? null;
+}
+
 /**
  * Export one or more sheets of JSON rows to an .xlsx file using exceljs.
  * Headers are the union of row keys (in first-seen order). Cell values are written as
- * plain values (strings are never interpreted as formulas).
+ * plain values and sanitized against formula injection.
  */
 export async function exportToExcel(filename: string, sheets: SheetDef[]) {
   const { default: ExcelJS } = await import('exceljs');
@@ -20,11 +33,11 @@ export async function exportToExcel(filename: string, sheets: SheetDef[]) {
     sheet.rows.forEach(r => Object.keys(r).forEach(k => { if (!headers.includes(k)) headers.push(k); }));
 
     ws.columns = headers.map((h, i) => ({
-      header: h,
+      header: sanitizeCellValue(h),
       key: h,
       width: sheet.colWidths?.[i] ?? Math.max(10, h.length * 2 + 2),
     }));
-    sheet.rows.forEach(r => ws.addRow(headers.map(h => r[h] ?? null)));
+    sheet.rows.forEach(r => ws.addRow(headers.map(h => sanitizeCellValue(r[h]))));
 
     ws.getRow(1).font = { bold: true };
     ws.eachRow(row => row.eachCell(cell => {

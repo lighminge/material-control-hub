@@ -2,6 +2,42 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid} (Firebase Auth UID)
+    // Fields:
+    //   - id: string (optional, added by setDocumentWithId)
+    //   - username: string (required, <= 50 chars, immutable for default admin 'admin')
+    //   - email: string (required, <= 100 chars, immutable for default admin 'admin@mch.example.com')
+    //   - name: string (optional, <= 100 chars)
+    //   - unit: string (optional, <= 100 chars)
+    //   - notes: string (optional, <= 500 chars)
+    //   - role: string ('admin' | 'user', required, must remain 'admin' for default admin)
+    //   - canAccessSettings: bool (optional)
+    //   - active: bool | string (required, must remain active for default admin)
+    //   - createdAt: timestamp (optional)
+    //   - updatedAt: timestamp (optional)
+    //
+    // Collection: loginLogs
+    // Document ID: {logId} (auto-generated)
+    // Fields:
+    //   - username: string (required, <= 50 chars)
+    //   - ip: string (required, <= 64 chars)
+    //   - location: string (required, <= 100 chars)
+    //   - loginTime: string (required, <= 40 chars)
+    //   - logoutTime: string (required, <= 40 chars)
+    //   - remark: string (required, <= 100 chars)
+    //   - failed: bool (required)
+    //   - createdAt: timestamp (required)
+    //   - updatedAt: timestamp (required)
+    //
+    // Business Collections: materials, requisitions, controls, defects, staff, holidays, settings
+    //   - Accessible (read/write) exclusively by active, authenticated system users.
+    // ===============================================================
+
     // ---- helper functions ----
     function signedIn() {
       return request.auth != null;
@@ -24,34 +60,91 @@ service cloud.firestore {
       return isBootstrapAdmin() || (isActive() && (profile().role == 'admin' || profile().canAccessSettings == true));
     }
 
+    function isDefaultAdminDoc(data) {
+      return data.username == 'admin' || ('email' in data && data.email == 'admin@mch.example.com');
+    }
+
+    function isValidUserPayload(data) {
+      return data.username is string
+        && data.username.size() > 0
+        && data.username.size() <= 50;
+    }
+
+    function isValidLoginLogFields(data) {
+      return data.keys().hasOnly(
+          ['username', 'ip', 'location', 'loginTime', 'logoutTime', 'remark', 'failed', 'createdAt', 'updatedAt'])
+        && data.username is string
+        && data.username.size() <= 50
+        && data.remark is string
+        && data.remark.size() <= 100
+        && data.ip is string
+        && data.ip.size() <= 64
+        && data.location is string
+        && data.location.size() <= 100
+        && data.loginTime is string
+        && data.loginTime.size() <= 40
+        && data.logoutTime is string
+        && data.logoutTime.size() <= 40;
+    }
+
+    function isOwnLoginLogUsername(uname) {
+      return (isBootstrapAdmin() && uname == 'admin')
+        || (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && uname == profile().username);
+    }
+
     // ---- user profiles (role / active flag) ----
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow create, update, delete: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidUserPayload(request.resource.data)
+        && (!isDefaultAdminDoc(request.resource.data) || (
+          isBootstrapAdmin()
+          && request.resource.data.username == 'admin'
+          && request.resource.data.role == 'admin'
+          && (request.resource.data.active == true || request.resource.data.active == 'true')
+        ));
+
+      allow update: if isAdmin()
+        && isValidUserPayload(request.resource.data)
+        && (
+          !isDefaultAdminDoc(resource.data)
+          ? !isDefaultAdminDoc(request.resource.data)
+          : (
+            request.resource.data.username == 'admin'
+            && (!('email' in resource.data) || request.resource.data.email == resource.data.email)
+            && request.resource.data.role == 'admin'
+            && (request.resource.data.active == true || request.resource.data.active == 'true')
+            && (!('canAccessSettings' in request.resource.data) || request.resource.data.canAccessSettings == true)
+          )
+        );
+
+      allow delete: if isAdmin() && !isDefaultAdminDoc(resource.data);
     }
 
     // ---- login logs ----
     match /loginLogs/{logId} {
       // Failed login attempts are written *before* the user is authenticated.
       allow create: if request.auth == null
-        && request.resource.data.keys().hasOnly(
-             ['username', 'ip', 'location', 'loginTime', 'logoutTime', 'remark', 'failed', 'createdAt', 'updatedAt'])
-        && request.resource.data.failed == true
-        && request.resource.data.username is string
-        && request.resource.data.username.size() <= 50
-        && request.resource.data.remark is string
-        && request.resource.data.remark.size() <= 100
-        && request.resource.data.ip is string
-        && request.resource.data.ip.size() <= 64
-        && request.resource.data.location is string
-        && request.resource.data.location.size() <= 100;
-      // Successful logins are written by the signed-in user.
-      allow create: if isActive();
+        && isValidLoginLogFields(request.resource.data)
+        && request.resource.data.failed == true;
+
+      // Successful logins are written by the signed-in user for their own username.
+      allow create: if isActive()
+        && isValidLoginLogFields(request.resource.data)
+        && request.resource.data.failed == false
+        && isOwnLoginLogUsername(request.resource.data.username);
+
       // Admins can read all logs; users can read only their own.
-      allow read: if isAdmin() || (isActive() && resource.data.username == profile().username);
-      // Only the logout time may be filled in afterwards.
+      allow read: if isAdmin() || (isActive() && isOwnLoginLogUsername(resource.data.username));
+
+      // Only the logout time may be filled in afterwards by the log owner.
       allow update: if isActive()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['logoutTime', 'updatedAt']);
+        && isOwnLoginLogUsername(resource.data.username)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['logoutTime', 'updatedAt'])
+        && request.resource.data.logoutTime is string
+        && request.resource.data.logoutTime.size() <= 40;
+
       allow delete: if false;
     }
 
@@ -59,13 +152,32 @@ service cloud.firestore {
     match /systemUsers/{id} { allow read, write: if false; }
     match /loginFails/{id}  { allow read, write: if false; }
 
-    // ---- all business data: active, signed-in users only ----
-    match /{collection}/{document=**} {
-      allow read, write: if collection != 'users'
-        && collection != 'loginLogs'
-        && collection != 'systemUsers'
-        && collection != 'loginFails'
-        && isActive();
+    // ---- business data collections (explicit whitelist for active, signed-in users) ----
+    match /materials/{id} {
+      allow read, write: if isActive();
+    }
+    match /requisitions/{id} {
+      allow read, write: if isActive();
+    }
+    match /controls/{id} {
+      allow read, write: if isActive();
+    }
+    match /defects/{id} {
+      allow read, write: if isActive();
+    }
+    match /staff/{id} {
+      allow read, write: if isActive();
+    }
+    match /holidays/{id} {
+      allow read, write: if isActive();
+    }
+    match /settings/{id} {
+      allow read, write: if isActive();
+    }
+
+    // ---- default deny ----
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
