@@ -886,16 +886,16 @@ export default function RequisitionsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[140px]">操作</TableHead>
-                <TableHead className="w-16">序號</TableHead>
-                <TableHead>狀態</TableHead>
-                <TableHead>領料單號</TableHead>
-                <TableHead>領料單分類</TableHead>
-                <TableHead>關聯管制單號</TableHead>
-                <TableHead className="text-center">缺料項目總數</TableHead>
-                <TableHead>領料單繳回日期</TableHead>
-                <TableHead>完成日期</TableHead>
-                <TableHead>處理天數</TableHead>
+                <TableHead className="w-[140px] whitespace-nowrap">操作</TableHead>
+                <TableHead className="w-16 whitespace-nowrap">序號</TableHead>
+                <TableHead className="whitespace-nowrap">狀態</TableHead>
+                <TableHead className="whitespace-nowrap">領料單號</TableHead>
+                <TableHead className="whitespace-nowrap">領料單分類</TableHead>
+                <TableHead className="whitespace-nowrap">關聯管制單號</TableHead>
+                <TableHead className="text-center whitespace-nowrap">缺料項目總數</TableHead>
+                <TableHead className="whitespace-nowrap">領料單繳回日期</TableHead>
+                <TableHead className="whitespace-nowrap">完成日期</TableHead>
+                <TableHead className="whitespace-nowrap">處理天數</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -933,18 +933,18 @@ export default function RequisitionsPage() {
                       </div>
                     </TableCell>
                     <TableCell><span className="inline-flex items-center justify-center w-10 h-10 rounded-full font-black text-xl text-white bg-fuchsia-600 border-4 border-fuchsia-200 shadow-md">{(page - 1) * pageSize + index + 1}</span></TableCell>
-                    <TableCell>
-                      <Badge variant={req.status === '已完成' ? 'default' : 'destructive'}>
+                    <TableCell className="whitespace-nowrap">
+                      <Badge variant={req.status === '已完成' ? 'default' : 'destructive'} className="whitespace-nowrap">
                         {req.status}
                       </Badge>
                     </TableCell>
-                    <TableCell>
-                      <span className="text-base font-black text-amber-800 bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-md shadow-sm">
+                    <TableCell className="whitespace-nowrap">
+                      <span className="inline-block whitespace-nowrap leading-snug text-base font-black text-amber-800 bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-xl shadow-sm">
                         {req.displayId || req.id?.slice(0,8)}
                       </span>
                     </TableCell>
-                    <TableCell>
-                      <span className={`px-2 py-1 rounded-full text-xs font-bold shadow-sm ${
+                    <TableCell className="whitespace-nowrap">
+                      <span className={`inline-block whitespace-nowrap leading-snug px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${
                         req.category === 'TKW' 
                           ? 'bg-blue-100 text-blue-800 border border-blue-200' 
                           : req.category === '夾鉗' 
@@ -954,25 +954,25 @@ export default function RequisitionsPage() {
                         {req.category || '未分類'}
                       </span>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
                       {req.controlDisplayId ? (
-                        <span className="text-sm font-bold bg-purple-100 text-purple-700 border border-purple-200 px-2 py-1 rounded-md shadow-sm">
+                        <span className="inline-block whitespace-nowrap leading-snug text-sm font-bold bg-purple-100 text-purple-700 border border-purple-200 px-2.5 py-1 rounded-xl shadow-sm">
                           {req.controlDisplayId}
                         </span>
                       ) : (
                         <span className="text-muted-foreground">-</span>
                       )}
                     </TableCell>
-                    <TableCell className={`text-center ${req.items?.length > 0 ? "font-bold text-destructive text-lg" : ""}`}>
+                    <TableCell className={`text-center whitespace-nowrap ${req.items?.length > 0 ? "font-bold text-destructive text-lg" : ""}`}>
                       {req.items?.length || 0}
                     </TableCell>
-                    <TableCell className="font-black text-slate-900">{req.returnDate || '-'}</TableCell>
-                    <TableCell className="font-black text-slate-900">{req.completionDate || '-'}</TableCell>
-                    <TableCell>
+                    <TableCell className="font-black text-slate-900 whitespace-nowrap">{req.returnDate || '-'}</TableCell>
+                    <TableCell className="font-black text-slate-900 whitespace-nowrap">{req.completionDate || '-'}</TableCell>
+                    <TableCell className="whitespace-nowrap">
                       {req.returnDate ? (() => {
                         const days = calculateWorkingDays(req.returnDate, req.completionDate, holidays);
                         return (
-                          <span className={`inline-flex items-center justify-center min-w-[3rem] px-2 py-1 rounded-md border ${getDaysBadgeColor(days)}`}>
+                          <span className={`inline-flex items-center justify-center whitespace-nowrap min-w-[3rem] px-2.5 py-1 rounded-xl border ${getDaysBadgeColor(days)}`}>
                             {days} 天
                           </span>
                         );
