@@ -186,7 +186,7 @@ export default function StaffPage() {
         </div>
       </div>
 
-      <div className="flex justify-between items-center bg-muted/50 p-4 rounded-md">
+      <div className="clay-well flex flex-wrap justify-between items-center gap-4 p-4">
         <div className="font-medium">總計: {totalItems} 筆資料</div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">

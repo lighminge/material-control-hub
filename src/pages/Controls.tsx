@@ -780,7 +780,7 @@ export default function ControlsPage() {
         </div>
       </Card>
 
-      <div className="flex justify-between items-center bg-muted/50 p-4 rounded-md mb-6">
+      <div className="clay-well flex flex-wrap justify-between items-center gap-4 p-4 mb-6">
         <div className="font-medium">總計: {totalItems} 筆管制單</div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">

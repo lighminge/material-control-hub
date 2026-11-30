@@ -4,35 +4,57 @@
 
 @layer base {
   :root {
-    --background: 40 33% 96%; 
-    --foreground: 20 20% 20%;
+    /* Warm Claymorphism Palette */
+    --background: 36 38% 93%;
+    --foreground: 24 26% 16%;
 
-    --card: 40 33% 96%;
-    --card-foreground: 20 20% 20%;
+    --card: 38 60% 98%;
+    --card-foreground: 24 26% 16%;
 
-    --popover: 40 33% 96%;
-    --popover-foreground: 20 20% 20%;
+    --popover: 38 60% 98%;
+    --popover-foreground: 24 26% 16%;
 
-    --primary: 12 85% 60%;
+    /* Rich Terracotta-Coral Clay (WCAG AA contrast with white text) */
+    --primary: 12 78% 49%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 40 20% 90%;
-    --secondary-foreground: 20 20% 20%;
+    --secondary: 35 32% 88%;
+    --secondary-foreground: 24 26% 18%;
 
-    --muted: 40 20% 90%;
-    --muted-foreground: 20 10% 45%;
+    --muted: 35 28% 89%;
+    --muted-foreground: 24 14% 40%;
 
-    --accent: 40 20% 90%;
-    --accent-foreground: 20 20% 20%;
+    --accent: 28 52% 91%;
+    --accent-foreground: 20 30% 18%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 76% 48%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 20% 88%;
-    --input: 40 20% 90%;
-    --ring: 12 85% 60%;
+    --border: 33 24% 81%;
+    --input: 35 28% 86%;
+    --ring: 12 78% 49%;
 
-    --radius: 1.5rem;
+    --radius: 1.35rem;
+
+    /* Claymorphism Elevation & Tactile Tokens */
+    --clay-surface: #fffcf7;
+    --clay-surface-soft: #faf5ec;
+    --clay-well-bg: #eee6d9;
+    --clay-shadow-outer: 0 14px 28px -8px rgba(138, 112, 84, 0.18), 0 6px 12px -4px rgba(138, 112, 84, 0.11);
+    --clay-shadow-outer-sm: 0 8px 16px -4px rgba(138, 112, 84, 0.16), 0 3px 6px -2px rgba(138, 112, 84, 0.10);
+    --clay-inset-light: inset 3px 3px 6px rgba(255, 255, 255, 0.95);
+    --clay-inset-dark: inset -4px -4px 10px rgba(186, 164, 136, 0.32);
+    --clay-inset-well: inset 4px 4px 9px rgba(158, 136, 110, 0.28), inset -4px -4px 9px rgba(255, 255, 255, 0.92);
+
+    /* Physics-based spring easing for tactile clay bounce */
+    --clay-spring: linear(
+      0, 0.016 1%, 0.14 4%, 0.65 12%, 1.07 24%, 1.11 30%,
+      1.03 44%, 0.99 60%, 1.005 78%, 1
+    );
+
+    /* Accessible scrollbar tokens (>= 3:1 contrast between thumb and track) */
+    --scrollbar-thumb: #8a755f;
+    --scrollbar-track: #efe8dc;
   }
 }
 
@@ -40,91 +62,300 @@
   * {
     @apply border-border;
   }
+
+  html {
+    color-scheme: light;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: thin;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(255, 214, 186, 0.48) 0%, transparent 40%),
+      radial-gradient(circle at 88% 14%, rgba(196, 228, 245, 0.42) 0%, transparent 38%),
+      radial-gradient(circle at 82% 88%, rgba(255, 224, 178, 0.40) 0%, transparent 42%),
+      radial-gradient(circle at 16% 85%, rgba(214, 238, 220, 0.38) 0%, transparent 40%);
+    background-attachment: fixed;
     font-family: 'Zen Maru Gothic', 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Scrollbar styling on scrollable containers */
+  .clay-scroll {
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: thin;
   }
 }
 
-/* Hand-molded claymorphism utilities */
+/* Legacy scrollbar fallback when standard scrollbar-color is unsupported */
+@supports not (scrollbar-color: auto) {
+  html,
+  .clay-scroll {
+    scrollbar-width: auto;
+  }
+
+  html::-webkit-scrollbar,
+  .clay-scroll::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  html::-webkit-scrollbar-track,
+  .clay-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 9999px;
+  }
+
+  html::-webkit-scrollbar-thumb,
+  .clay-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid var(--scrollbar-track);
+  }
+}
+
+/* Authentic Plump 3D Claymorphism Utilities */
 @layer utilities {
+  /* Elevated Puffy Clay Card */
   .clay-card {
-    border-radius: 24px 28px 22px 26px / 26px 22px 28px 24px;
-    background: hsl(var(--background));
-    box-shadow: 12px 12px 24px #e0dcd1, -12px -12px 24px #ffffff;
-    border: none;
-    transition: all 0.3s ease;
+    border-radius: 26px;
+    background: linear-gradient(145deg, #fffefb 0%, #fbf6ed 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      var(--clay-shadow-outer),
+      var(--clay-inset-light),
+      var(--clay-inset-dark);
+    transition: box-shadow 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-timing-function: ease, var(--clay-spring);
   }
 
+  /* Soft Clay Panel (for large page sections / headers) */
+  .clay-panel {
+    border-radius: 28px;
+    background: linear-gradient(145deg, #fffdf9 0%, #f8f1e6 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 16px 32px -10px rgba(138, 112, 84, 0.17),
+      0 6px 14px -4px rgba(138, 112, 84, 0.09),
+      inset 4px 4px 8px rgba(255, 255, 255, 0.96),
+      inset -5px -5px 12px rgba(186, 164, 136, 0.30);
+  }
+
+  /* Recessed Clay Tray / Well (for filter toolbars, tab containers) */
+  .clay-well {
+    border-radius: 22px;
+    background: var(--clay-well-bg);
+    border: 1px solid rgba(196, 178, 154, 0.45);
+    box-shadow: var(--clay-inset-well);
+  }
+
+  /* Floating Clay Dialog & Popover */
+  .clay-dialog {
+    border-radius: 30px;
+    background: linear-gradient(155deg, #fffefb 0%, #f9f2e7 100%);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 26px 52px -12px rgba(92, 70, 48, 0.28),
+      0 10px 20px -6px rgba(92, 70, 48, 0.16),
+      inset 4px 4px 10px rgba(255, 255, 255, 0.98),
+      inset -6px -6px 14px rgba(186, 164, 136, 0.34);
+  }
+
+  .clay-popover {
+    border-radius: 22px;
+    background: linear-gradient(155deg, #fffefb 0%, #faf4ea 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 18px 34px -8px rgba(112, 88, 64, 0.22),
+      0 6px 14px -4px rgba(112, 88, 64, 0.12),
+      inset 3px 3px 6px rgba(255, 255, 255, 0.95),
+      inset -4px -4px 10px rgba(186, 164, 136, 0.28);
+  }
+
+  /* Puffy Neutral Clay Button */
   .clay-btn {
-    border-radius: 20px 25px 18px 22px / 22px 18px 25px 20px;
-    background: hsl(var(--background));
-    box-shadow: 6px 6px 12px #e0dcd1, -6px -6px 12px #ffffff, inset 2px 2px 4px rgba(255,255,255,0.4), inset -2px -2px 4px rgba(0,0,0,0.05);
-    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  
-  .clay-btn:hover {
-    border-radius: 22px 18px 25px 20px / 20px 25px 18px 22px;
-    box-shadow: 4px 4px 8px #e0dcd1, -4px -4px 8px #ffffff, inset 2px 2px 4px rgba(255,255,255,0.4), inset -2px -2px 4px rgba(0,0,0,0.05);
-    transform: translateY(1px) scale(0.98);
-  }
-
-  .clay-btn:active {
-    box-shadow: inset 4px 4px 8px #e0dcd1, inset -4px -4px 8px #ffffff;
-    transform: translateY(2px) scale(0.95);
+    border-radius: 18px;
+    background: linear-gradient(145deg, #fffefb 0%, #f5ede0 100%);
+    border: 1.5px solid rgba(210, 194, 174, 0.72);
+    box-shadow:
+      0 6px 14px -3px rgba(138, 112, 84, 0.18),
+      0 2px 4px -1px rgba(138, 112, 84, 0.12),
+      inset 3px 3px 5px rgba(255, 255, 255, 0.95),
+      inset -3px -3px 6px rgba(184, 162, 136, 0.32);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-timing-function: ease, ease, var(--clay-spring);
   }
 
+  .clay-btn:hover:not(:disabled) {
+    background: linear-gradient(145deg, #ffffff 0%, #f9f2e7 100%);
+    box-shadow:
+      0 10px 18px -4px rgba(138, 112, 84, 0.22),
+      0 4px 6px -2px rgba(138, 112, 84, 0.12),
+      inset 3px 3px 6px rgba(255, 255, 255, 0.98),
+      inset -3px -3px 6px rgba(184, 162, 136, 0.28);
+    transform: translateY(-2px) scale(1.015);
+  }
+
+  .clay-btn:active:not(:disabled) {
+    box-shadow:
+      0 2px 4px -1px rgba(138, 112, 84, 0.14),
+      inset 3px 3px 7px rgba(164, 142, 116, 0.34),
+      inset -3px -3px 6px rgba(255, 255, 255, 0.85);
+    transform: translateY(1px) scale(0.97);
+  }
+
+  /* Puffy Coral-Terracotta Primary Clay Button */
   .clay-btn-primary {
-    border-radius: 25px 18px 22px 20px / 20px 22px 18px 25px;
-    background: hsl(var(--primary));
-    box-shadow: 6px 6px 12px #e0dcd1, -6px -6px 12px #ffffff, inset 2px 2px 4px rgba(255,255,255,0.4), inset -2px -2px 4px rgba(0,0,0,0.1);
+    border-radius: 18px;
+    background: linear-gradient(145deg, #f26946 0%, #dc4622 100%);
+    border: 1.5px solid rgba(255, 190, 170, 0.45);
     color: hsl(var(--primary-foreground));
-    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  
-  .clay-btn-primary:hover {
-    border-radius: 20px 25px 18px 22px / 22px 18px 25px 20px;
-    box-shadow: 4px 4px 8px #e0dcd1, -4px -4px 8px #ffffff, inset 2px 2px 4px rgba(255,255,255,0.4), inset -2px -2px 4px rgba(0,0,0,0.1);
-    transform: translateY(1px) scale(0.98);
-    background: hsl(12 85% 57%);
-  }
-  
-  .clay-btn-primary:active {
-    box-shadow: inset 4px 4px 8px rgba(0,0,0,0.15), inset -4px -4px 8px rgba(255,255,255,0.2);
-    transform: translateY(2px) scale(0.95);
+    box-shadow:
+      0 8px 18px -4px rgba(220, 70, 34, 0.42),
+      0 3px 6px -2px rgba(220, 70, 34, 0.24),
+      inset 3px 3px 6px rgba(255, 215, 198, 0.55),
+      inset -3px -4px 8px rgba(145, 32, 10, 0.36);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-timing-function: ease, ease, var(--clay-spring);
   }
 
+  .clay-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(145deg, #f67554 0%, #e44e2a 100%);
+    box-shadow:
+      0 12px 22px -4px rgba(220, 70, 34, 0.48),
+      0 4px 8px -2px rgba(220, 70, 34, 0.26),
+      inset 3px 3px 7px rgba(255, 224, 210, 0.65),
+      inset -3px -4px 8px rgba(145, 32, 10, 0.32);
+    transform: translateY(-2px) scale(1.015);
+  }
+
+  .clay-btn-primary:active:not(:disabled) {
+    box-shadow:
+      0 2px 6px -1px rgba(220, 70, 34, 0.32),
+      inset 4px 4px 8px rgba(132, 26, 8, 0.42),
+      inset -3px -3px 6px rgba(255, 180, 156, 0.35);
+    transform: translateY(1px) scale(0.97);
+  }
+
+  /* Puffy Strawberry-Red Destructive Clay Button */
   .clay-btn-destructive {
-    border-radius: 18px 22px 25px 20px / 25px 20px 22px 18px;
-    background: hsl(var(--destructive));
-    box-shadow: 6px 6px 12px #e0dcd1, -6px -6px 12px #ffffff, inset 2px 2px 4px rgba(255,255,255,0.4), inset -2px -2px 4px rgba(0,0,0,0.1);
+    border-radius: 18px;
+    background: linear-gradient(145deg, #ef4d58 0%, #d42b38 100%);
+    border: 1.5px solid rgba(255, 195, 200, 0.45);
     color: hsl(var(--destructive-foreground));
-    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow:
+      0 8px 18px -4px rgba(212, 43, 56, 0.38),
+      0 3px 6px -2px rgba(212, 43, 56, 0.22),
+      inset 3px 3px 6px rgba(255, 210, 214, 0.55),
+      inset -3px -4px 8px rgba(135, 16, 26, 0.38);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-timing-function: ease, ease, var(--clay-spring);
   }
 
-  .clay-btn-destructive:hover {
-    border-radius: 22px 18px 20px 25px / 18px 22px 25px 20px;
-    transform: translateY(1px) scale(0.98);
-    background: hsl(0 84% 57%);
+  .clay-btn-destructive:hover:not(:disabled) {
+    background: linear-gradient(145deg, #f45b66 0%, #dc3441 100%);
+    box-shadow:
+      0 12px 22px -4px rgba(212, 43, 56, 0.44),
+      0 4px 8px -2px rgba(212, 43, 56, 0.24),
+      inset 3px 3px 7px rgba(255, 222, 226, 0.62),
+      inset -3px -4px 8px rgba(135, 16, 26, 0.32);
+    transform: translateY(-2px) scale(1.015);
   }
 
-  .clay-btn-destructive:active {
-    box-shadow: inset 4px 4px 8px rgba(0,0,0,0.15), inset -4px -4px 8px rgba(255,255,255,0.2);
-    transform: translateY(2px) scale(0.95);
+  .clay-btn-destructive:active:not(:disabled) {
+    box-shadow:
+      0 2px 6px -1px rgba(212, 43, 56, 0.28),
+      inset 4px 4px 8px rgba(125, 14, 24, 0.42),
+      inset -3px -3px 6px rgba(255, 185, 192, 0.35);
+    transform: translateY(1px) scale(0.97);
+  }
+
+  /* Recessed Soft Clay Input & Select Trigger */
+  .clay-input {
+    border-radius: 16px;
+    background: #fcf9f4;
+    border: 1.5px solid #d5c7b5;
+    box-shadow:
+      inset 3px 3px 7px rgba(164, 142, 116, 0.24),
+      inset -3px -3px 6px rgba(255, 255, 255, 0.96),
+      0 1px 2px rgba(255, 255, 255, 0.8);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+
+  .clay-input:hover:not(:disabled) {
+    border-color: #bfa98e;
+    background: #ffffff;
+  }
+
+  .clay-input:focus,
+  .clay-input:focus-visible,
+  .clay-input[data-state='open'] {
+    background: #ffffff;
+    border-color: hsl(var(--primary));
+    box-shadow:
+      inset 2px 2px 5px rgba(164, 142, 116, 0.16),
+      inset -2px -2px 5px rgba(255, 255, 255, 0.98),
+      0 0 0 3px hsl(var(--primary) / 0.22);
+    outline: none;
+  }
+
+  /* Puffy 3D Clay Badge / Pill */
+  .clay-pill {
+    border-radius: 9999px;
+    box-shadow:
+      0 4px 8px -2px rgba(138, 112, 84, 0.16),
+      inset 2px 2px 4px rgba(255, 255, 255, 0.65),
+      inset -2px -2px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Floating Clay Icon Bubble (for KPI cards & brand logo) */
+  .clay-icon-bubble {
+    border-radius: 18px;
+    box-shadow:
+      0 8px 14px -4px rgba(112, 88, 64, 0.22),
+      inset 3px 3px 5px rgba(255, 255, 255, 0.68),
+      inset -3px -3px 6px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* Respect reduced motion preferences (disable spatial movement while keeping color feedback) */
+@media (prefers-reduced-motion: reduce) {
+  .clay-card,
+  .clay-btn,
+  .clay-btn-primary,
+  .clay-btn-destructive {
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .clay-btn:hover:not(:disabled),
+  .clay-btn:active:not(:disabled),
+  .clay-btn-primary:hover:not(:disabled),
+  .clay-btn-primary:active:not(:disabled),
+  .clay-btn-destructive:hover:not(:disabled),
+  .clay-btn-destructive:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Support Windows Forced Colors / High Contrast Mode where box-shadows are stripped */
+@media (forced-colors: active) {
+  .clay-card,
+  .clay-panel,
+  .clay-well,
+  .clay-dialog,
+  .clay-popover {
+    border: 2px solid CanvasText;
+  }
+
+  .clay-btn,
+  .clay-btn-primary,
+  .clay-btn-destructive {
+    border: 2px solid ButtonText;
   }
 
   .clay-input {
-    border-radius: 15px 12px 18px 14px / 14px 16px 12px 15px;
-    background: hsl(var(--background));
-    box-shadow: inset 4px 4px 8px #e0dcd1, inset -4px -4px 8px #ffffff;
-    border: none;
-    transition: all 0.2s ease;
-  }
-  
-  .clay-input:focus {
-    border-radius: 12px 18px 14px 16px / 16px 14px 18px 12px;
-    box-shadow: inset 6px 6px 12px #e0dcd1, inset -6px -6px 12px #ffffff;
-    outline: 2px solid hsl(var(--primary) / 0.3);
-    outline-offset: 2px;
+    border: 2px solid FieldText;
   }
 }

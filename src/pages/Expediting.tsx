@@ -172,7 +172,7 @@ export default function ExpeditingPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-6 bg-muted/30 p-4 rounded-xl border border-border/50">
+      <div className="clay-panel flex flex-wrap items-center gap-6 px-6 py-4">
         <div className="flex items-center gap-3">
           <AlarmClock className="w-8 h-8 text-primary" />
           <h1 className="text-3xl font-bold tracking-tight text-primary">稽催作業</h1>
@@ -268,7 +268,7 @@ export default function ExpeditingPage() {
         </Card>
       </div>
 
-      <div className="flex justify-between items-center bg-muted/50 p-4 rounded-md mt-4">
+      <div className="clay-well flex flex-wrap justify-between items-center gap-4 p-4 mt-4">
         <div className="font-medium">總計: {totalItems} 筆管制單</div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">

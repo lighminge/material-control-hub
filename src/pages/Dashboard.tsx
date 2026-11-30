@@ -240,12 +240,12 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-6 bg-muted/30 p-4 rounded-xl border border-border/50">
-        <h1 className="text-3xl font-bold tracking-tight text-primary">儀表板總覽</h1>
-        <div className="flex items-center gap-3">
+      <div className="clay-panel flex flex-wrap items-center gap-6 px-6 py-4">
+        <h1 className="text-3xl font-black tracking-tight text-primary">儀表板總覽</h1>
+        <div className="clay-well flex items-center gap-3 px-4 py-1.5">
           <span className="text-sm font-bold text-muted-foreground">西元年度</span>
           <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[120px] bg-background">
+            <SelectTrigger className="w-[120px] h-9">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -257,49 +257,57 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="hover:-translate-y-1">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">總領料單數</CardTitle>
-            <ClipboardList className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-bold text-muted-foreground">總領料單數</CardTitle>
+            <div className="clay-icon-bubble w-11 h-11 flex items-center justify-center bg-gradient-to-br from-[#60a5fa] to-[#3b82f6] text-white">
+              <ClipboardList className="h-5 w-5 stroke-[2.3px]" aria-hidden="true" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.totalRequisitions}</div>
+            <div className="text-3xl font-black text-foreground">{stats.totalRequisitions}</div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="hover:-translate-y-1">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">管制中單據</CardTitle>
-            <ShieldAlert className="h-4 w-4 text-destructive" />
+            <CardTitle className="text-sm font-bold text-muted-foreground">管制中單據</CardTitle>
+            <div className="clay-icon-bubble w-11 h-11 flex items-center justify-center bg-gradient-to-br from-[#fb7185] to-[#e11d48] text-white">
+              <ShieldAlert className="h-5 w-5 stroke-[2.3px]" aria-hidden="true" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-destructive">{stats.activeControls}</div>
+            <div className="text-3xl font-black text-destructive">{stats.activeControls}</div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="hover:-translate-y-1">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">管制物料總數</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-bold text-muted-foreground">管制物料總數</CardTitle>
+            <div className="clay-icon-bubble w-11 h-11 flex items-center justify-center bg-gradient-to-br from-[#34d399] to-[#059669] text-white">
+              <Package className="h-5 w-5 stroke-[2.3px]" aria-hidden="true" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalControlItems}</div>
+            <div className="text-3xl font-black text-foreground">{totalControlItems}</div>
             <div className="text-sm font-bold text-muted-foreground mt-1">
-              已補完: <span className="text-lg font-black text-green-600">{totalRestockedItems}</span> 項
+              已補完: <span className="text-lg font-black text-emerald-600">{totalRestockedItems}</span> 項
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="hover:-translate-y-1">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">平均管制天數</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-bold text-muted-foreground">平均管制天數</CardTitle>
+            <div className="clay-icon-bubble w-11 h-11 flex items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706] text-white">
+              <TrendingUp className="h-5 w-5 stroke-[2.3px]" aria-hidden="true" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.avgControlDays} <span className="text-sm font-normal text-muted-foreground">天</span></div>
+            <div className="text-3xl font-black text-foreground">{stats.avgControlDays} <span className="text-sm font-bold text-muted-foreground">天</span></div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-border p-6 mb-6">
+      <div className="clay-panel p-6 mb-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
           <div>
             <h2 className="text-xl font-bold">目前未結案的所有管制單</h2>
@@ -462,10 +470,10 @@ export default function Dashboard() {
         )}
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-border p-6 mb-6">
+      <div className="clay-panel p-6 mb-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
           <div>
-            <h2 className="text-xl font-bold">目前未結案的物料統計</h2>
+            <h2 className="text-xl font-black">目前未結案的物料統計</h2>
             <p className="text-sm text-muted-foreground mt-1">統計目前所有未結案管制單內，各項缺料物料的總數量與分佈</p>
             <div className="flex flex-wrap gap-2 mt-3">
               <div className="text-sm bg-rose-100 text-rose-800 border border-rose-200 px-3 py-1.5 rounded-md font-bold shadow-sm">

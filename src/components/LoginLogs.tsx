@@ -94,7 +94,7 @@ export default function LoginLogs() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-4 p-4 rounded-lg border bg-white">
+      <div className="clay-well flex flex-wrap items-center gap-4 p-4">
         <DateSelects label="起始日期" value={from} onChange={setFrom} years={years} />
         <DateSelects label="結束日期" value={to} onChange={setTo} years={years} />
         <Button variant="outline" onClick={() => { setFrom({ y: ALL, m: ALL, d: ALL }); setTo({ y: ALL, m: ALL, d: ALL }); }}>清除條件</Button>

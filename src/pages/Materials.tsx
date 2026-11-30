@@ -630,7 +630,7 @@ export default function MaterialsPage() {
 
       {activeTab === 'history' && (
         <>
-          <div className="flex flex-col bg-muted/50 p-4 rounded-md gap-3">
+          <div className="clay-well flex flex-col p-4 gap-3">
             {/* 第一行：品號、品名、分類、頭型 */}
             <div className="flex items-center gap-4 flex-wrap">
               <div className="flex items-center gap-2">

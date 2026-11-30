@@ -254,8 +254,8 @@ export default function PartSearchWidget() {
   if (!isOpen) {
     return (
       <div 
-        className="fixed z-50 flex flex-col items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white shadow-[2px_0_12px_rgba(0,0,0,0.2)] rounded-r-xl cursor-move transition-colors"
-        style={{ left: 0, top: pos.y, width: '40px', padding: '12px 4px' }}
+        className="fixed z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[#6366f1] to-[#4338ca] hover:from-[#818cf8] hover:to-[#4f46e5] text-white shadow-[6px_8px_18px_-4px_rgba(67,56,202,0.45),inset_2px_2px_5px_rgba(255,255,255,0.45),inset_-2px_-3px_6px_rgba(30,27,75,0.35)] border-y-2 border-r-2 border-white/40 rounded-r-[22px] cursor-move transition-all"
+        style={{ left: 0, top: pos.y, width: '44px', padding: '14px 4px' }}
         title="開啟品號查詢小工具"
         onMouseDown={(e) => {
           if ((e.target as HTMLElement).closest('.no-drag')) return;
@@ -282,11 +282,11 @@ export default function PartSearchWidget() {
   return (
     <Card 
       ref={widgetRef}
-      className="fixed z-50 w-80 shadow-2xl flex flex-col max-h-[80vh]"
+      className="clay-dialog fixed z-50 w-80 flex flex-col max-h-[80vh] overflow-hidden p-0"
       style={{ left: pos.x, top: pos.y }}
     >
       <CardHeader 
-        className="flex flex-row items-center justify-between p-3 bg-indigo-50 border-b cursor-move rounded-t-lg"
+        className="flex flex-row items-center justify-between p-3.5 bg-gradient-to-r from-indigo-100/90 to-sky-100/80 border-b border-indigo-200/60 cursor-move rounded-t-[28px]"
         onMouseDown={(e) => {
           if ((e.target as HTMLElement).closest('.no-drag')) return;
           setIsDragging(true);
